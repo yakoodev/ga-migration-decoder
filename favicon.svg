@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#0a1a2e"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00e5ff"/>
+      <stop offset="1" stop-color="#ff3df2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- rounded background -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#bg)"/>
+  <rect x="6" y="6" width="52" height="52" rx="13" fill="none" stroke="url(#neon)" stroke-width="3"/>
+
+  <!-- tiny QR-corner hints -->
+  <rect x="12" y="12" width="10" height="10" rx="2" fill="#00e5ff" opacity="0.85"/>
+  <rect x="42" y="12" width="10" height="10" rx="2" fill="#ff3df2" opacity="0.85"/>
+  <rect x="12" y="42" width="10" height="10" rx="2" fill="#00e5ff" opacity="0.65"/>
+
+  <!-- stylized G (chunky circle with notch + bar) -->
+  <path fill="#00e5ff" d="M32 18 a14 14 0 1 0 14 14 h-10 v-6 h16 a20 20 0 1 1 -20 -20 z"/>
+  <!-- inner cut -->
+  <path fill="#0b1020" d="M32 24 a8 8 0 1 0 8 8 h-8 v-2 h10 a10 10 0 1 1 -10 -10 z"/>
+
+  <!-- stylized A (blocky) -->
+  <path fill="#ff3df2" d="M28 46 L34 26 L40 46 L36.8 46 L35.7 42.4 H32.3 L31.2 46 Z M33.1 39.2 H34.9 L34 34.8 Z"/>
+
+  <!-- lightning accent -->
+  <path fill="#ffd34d" d="M45 30 L39 39 H43 L41 46 L51 34 H46 L48 30 Z"/>
+</svg>
