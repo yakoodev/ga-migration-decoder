@@ -340,9 +340,10 @@ decodeBtn.addEventListener("click", () => {
   try {
     const payload = decodeMigrationUrl(url);
 
-    metaEl.textContent = `version=${payload.version}, batch_size=${payload.batch_size}, batch_index=${payload.batch_index}, batch_id=${payload.batch_id}`;
+    metaEl.textContent =
+      `version=${payload.version}, batch_size=${payload.batchSize}, batch_index=${payload.batchIndex}, batch_id=${payload.batchId}`;
 
-    const list = payload.otp_parameters || [];
+    const list = payload.otpParameters || [];
     if (!list.length) {
       setStatus("В payload нет OTP записей.", "bad");
       return;

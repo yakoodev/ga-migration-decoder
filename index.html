@@ -1,55 +1,255 @@
 <!doctype html>
 <html lang="ru">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Google Authenticator Migration Decoder</title>
-  <meta name="description" content="Декодер otpauth-migration://... (Google Authenticator Transfer) прямо в браузере." />
+  <meta name="description"
+    content="Декодер otpauth-migration://... (Google Authenticator Transfer) прямо в браузере." />
   <style>
-    :root{--bg:#0b0f14;--card:#111823;--muted:#93a4b8;--text:#e6eef8;--accent:#4aa3ff;--bad:#ff5c5c;--ok:#45d483;}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,"Noto Sans",sans-serif;background:var(--bg);color:var(--text);}
-    a{color:var(--accent)}
-    .wrap{max-width:980px;margin:0 auto;padding:24px;}
-    header{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;}
-    .brand{display:flex;flex-direction:column;gap:4px}
-    h1{font-size:22px;margin:0}
-    .sub{color:var(--muted);font-size:13px;max-width:72ch}
-    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-    .grid{display:grid;grid-template-columns:1fr;gap:14px}
-    @media (min-width:920px){.grid{grid-template-columns:1.1fr .9fr}}
-    textarea,input{width:100%;background:#0c131d;color:var(--text);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;font-size:14px;outline:none}
-    textarea{min-height:116px;resize:vertical}
-    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-    button{background:var(--accent);color:#02121f;border:none;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
-    button.secondary{background:#1c2a3b;color:var(--text);border:1px solid rgba(255,255,255,.08)}
-    button:disabled{opacity:.55;cursor:not-allowed}
-    .hint{color:var(--muted);font-size:12px}
-    .status{font-size:13px}
-    .status.ok{color:var(--ok)}
-    .status.bad{color:var(--bad)}
-    .results{display:flex;flex-direction:column;gap:12px}
-    .otp{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;background:rgba(255,255,255,.02)}
-    .otp h3{margin:0 0 6px 0;font-size:15px}
-    .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:13px}
-    .k{color:var(--muted)}
-    code{background:rgba(0,0,0,.25);padding:2px 6px;border-radius:8px}
-    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
-    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .pill{display:inline-flex;gap:8px;align-items:center;background:rgba(74,163,255,.12);border:1px solid rgba(74,163,255,.25);color:var(--text);padding:6px 10px;border-radius:999px;font-size:12px}
-    .dropzone{border:1px dashed rgba(255,255,255,.18);border-radius:14px;padding:14px;background:rgba(255,255,255,.02);color:var(--muted);text-align:center;user-select:none}
-    .dropzone.drag{border-color:rgba(74,163,255,.65);background:rgba(74,163,255,.08);color:var(--text)}
-    footer{margin-top:18px;color:var(--muted);font-size:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-    .small{font-size:12px;color:var(--muted)}
-    .danger{color:var(--bad)}
+    :root {
+      --bg: #0b0f14;
+      --card: #111823;
+      --muted: #93a4b8;
+      --text: #e6eef8;
+      --accent: #4aa3ff;
+      --bad: #ff5c5c;
+      --ok: #45d483;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent)
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 72ch
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .25)
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px
+    }
+
+    @media (min-width:920px) {
+      .grid {
+        grid-template-columns: 1.1fr .9fr
+      }
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      background: #0c131d;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      outline: none
+    }
+
+    textarea {
+      min-height: 116px;
+      resize: vertical
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    button {
+      background: var(--accent);
+      color: #02121f;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    button.secondary {
+      background: #1c2a3b;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .status {
+      font-size: 13px
+    }
+
+    .status.ok {
+      color: var(--ok)
+    }
+
+    .status.bad {
+      color: var(--bad)
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .otp {
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, .02)
+    }
+
+    .otp h3 {
+      margin: 0 0 6px 0;
+      font-size: 15px
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 6px 10px;
+      font-size: 13px
+    }
+
+    .k {
+      color: var(--muted)
+    }
+
+    code {
+      background: rgba(0, 0, 0, .25);
+      padding: 2px 6px;
+      border-radius: 8px
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    .pill {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(74, 163, 255, .12);
+      border: 1px solid rgba(74, 163, 255, .25);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px
+    }
+
+    .dropzone {
+      border: 1px dashed rgba(255, 255, 255, .18);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(255, 255, 255, .02);
+      color: var(--muted);
+      text-align: center;
+      user-select: none
+    }
+
+    .dropzone.drag {
+      border-color: rgba(74, 163, 255, .65);
+      background: rgba(74, 163, 255, .08);
+      color: var(--text)
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .danger {
+      color: var(--bad)
+    }
   </style>
 </head>
+
 <body>
   <div class="wrap">
     <header>
       <div class="brand">
         <h1>GA Migration Decoder (otpauth-migration://)</h1>
-        <div class="sub">Декодирует перенос из Google Authenticator: показывает <b>Base32 secret</b> и готовый <code>otpauth://</code> URI для каждой записи.</div>
+        <div class="sub">Декодирует перенос из Google Authenticator: показывает <b>Base32 secret</b> и готовый
+          <code>otpauth://</code> URI для каждой записи.</div>
       </div>
     </header>
 
@@ -59,21 +259,27 @@
         <textarea id="urlInput" class="mono" placeholder='otpauth-migration://offline?data=...'></textarea>
         <div class="row" style="margin-top:10px">
           <button id="decodeBtn">Декодировать</button>
-          <button id="demoBtn" class="secondary" title="Заполнить тестовой строкой (без реальных секретов)">Демо</button>
+          <button id="demoBtn" class="secondary"
+            title="Заполнить тестовой строкой (без реальных секретов)">Демо</button>
           <button id="clearBtn" class="secondary">Очистить</button>
           <span id="status" class="status"></span>
         </div>
-        <div class="hint" style="margin-top:8px">Поддерживается полный URL и просто фрагмент <code>data=...</code>.</div>
-        <div class="hint danger" style="margin-top:6px">Важно: это секреты 2FA. Не кидай их в чат/скриншоты/логирование. Серьёзно.</div>
+        <div class="hint" style="margin-top:8px">Поддерживается полный URL и просто фрагмент <code>data=...</code>.
+        </div>
+        <div class="hint danger" style="margin-top:6px">Важно: это секреты 2FA. Не кидай их в чат/скриншоты/логирование.
+          Серьёзно.</div>
 
         <div style="margin-top:14px">
           <h3 style="margin:0 0 8px 0;font-size:14px">Или дай картинку с QR</h3>
           <div class="row">
             <input id="imgInput" type="file" accept="image/*" />
-            <button id="pasteBtn" class="secondary" title="Попросить доступ к буферу обмена (если поддерживается)">Вставить из буфера</button>
+            <button id="pasteBtn" class="secondary"
+              title="Попросить доступ к буферу обмена (если поддерживается)">Вставить из буфера</button>
           </div>
-          <div id="dropZone" class="dropzone" style="margin-top:10px">Перетащи сюда PNG/JPG/WebP со скриншотом QR, или просто нажми Ctrl+V на странице.</div>
-          <div class="hint" style="margin-top:8px">Если QR содержит <code>otpauth-migration://...</code>, URL подставится автоматически.</div>
+          <div id="dropZone" class="dropzone" style="margin-top:10px">Перетащи сюда PNG/JPG/WebP со скриншотом QR, или
+            просто нажми Ctrl+V на странице.</div>
+          <div class="hint" style="margin-top:8px">Если QR содержит <code>otpauth-migration://...</code>, URL
+            подставится автоматически.</div>
           <canvas id="qrCanvas" style="display:none"></canvas>
         </div>
       </section>
@@ -87,7 +293,8 @@
           <li><b>SECRET (Base32)</b> (это то, что ты вставляешь в Bitwarden)</li>
           <li>готовый <code>otpauth://</code> URI</li>
         </ul>
-        <div class="small" style="margin-top:10px">Если issuer пустой, попробуем угадать из <code>Issuer:Account</code> в name.</div>
+        <div class="small" style="margin-top:10px">Если issuer пустой, попробуем угадать из <code>Issuer:Account</code>
+          в name.</div>
       </aside>
     </div>
 
@@ -104,9 +311,11 @@
   </div>
 
   <!-- protobufjs (UMD) -->
-  <script src="https://cdn.jsdelivr.net/npm/protobufjs@7.4.0/dist/protobuf.min.js" integrity="sha256-SNQf61HsjhdwU3WQPU0G+eO/d9z0X0q7a7tc4FQXq8A=" crossorigin="anonymous"></script>
-  <!-- jsQR (QR decode from images) -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha256-6N5mZwEZaQz2moX9bvn3E2KdnOQ2xwB0aB9mW6gk6h0=" crossorigin="anonymous"></script>
-  <script type="module" src="./app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/protobufjs@7.4.0/dist/protobuf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+  <script src="./app.js"></script>
+
 </body>
+
 </html>
